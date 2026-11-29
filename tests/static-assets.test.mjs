@@ -9,7 +9,7 @@ const exists=relative=>fs.existsSync(new URL(relative,root));
 const html=read('index.html');
 const localReferences=[...html.matchAll(/(?:src|href)=["']([^"']+)["']/g)]
   .map(match=>match[1])
-  .filter(reference=>!/^(?:https?:|data:|mailto:|#)/i.test(reference))
+  .filter(reference=>!/^(?:https?:|data:|mailto:|tel:|#)/i.test(reference))
   .map(reference=>reference.split('?')[0].replace(/^\//,''))
   .filter(Boolean);
 
@@ -24,22 +24,20 @@ const missingCached=[...new Set(cachedFiles)].filter(reference=>
 );
 assert.deepEqual(missingCached,[],`Ontbrekende cachebestanden: ${missingCached.join(', ')}`);
 
-const legacyDashboard=read('start-dashboard-71510.js');
-const currentDashboard=read('start-dashboard-8271.js');
-assert.equal(legacyDashboard,currentDashboard,'Website en native fallback gebruiken niet dezelfde dashboardloader.');
-assert.match(currentDashboard,/const BUILD='8\.27\.7'/);
-assert.match(currentDashboard,/const BUILD='8\.27\.7',TOKEN='827700'/);
-assert.match(currentDashboard,/mijnserenity:dashboard-ready/);
-assert.match(currentDashboard,/__msApprovedHomeReady8277/);
+const startDashboard=read('start-dashboard-71510.js');
+assert.match(startDashboard,/const BUILD='8\.32\.11'/);
+assert.match(startDashboard,/msSerenityBasisStart/);
+assert.match(read('basisdashboard.js'),/mijnserenity:dashboard-ready/);
 
 const dashboardCompatibility=read('dashboard-unified-71919-loader.js');
-assert.match(dashboardCompatibility,/__msDashboardCompat8277/);
+assert.match(dashboardCompatibility,/__msDashboardCompat8278/);
 assert.match(dashboardCompatibility,/start-dashboard-71510\.js/);
 assert.doesNotMatch(dashboardCompatibility,/approved-dashboard-8263\.js/,
   'De oude 71919-loader mag geen tweede dashboardrenderer meer starten.');
 
-assert.match(serviceWorker,/const BUILD='8\.27\.7'/);
-assert.match(serviceWorker,/const TOKEN='827700'/);
+assert.match(serviceWorker,/const BUILD='8\.32\.11'/);
+assert.match(serviceWorker,/basisdashboard\.js\?v=832110/);
+assert.match(serviceWorker,/basisdashboard\.css\?v=832110/);
 
 const nativeBridgeSource=read('native-src/bridge.ts');
 assert.match(nativeBridgeSource,/webAppOrigin = 'https:\/\/mijnserenity\.nl'/);
@@ -51,13 +49,16 @@ assert.match(capacitorConfig,/CapacitorHttp:\s*\{\s*enabled:\s*true/s);
 const builtIndex=read('www/index.html');
 const builtBootstrap=read('www/auth-bootstrap.js');
 const builtBridge=read('www/native-app-bridge.js');
-assert.match(builtIndex,/<meta\s+name="mijnserenity-build"\s+content="8\.27\.7"/i);
-assert.match(builtIndex,/window\.MIJSERENITY_BUILD='8\.27\.7';/);
-assert.match(builtIndex,/auth-bootstrap\.js\?v=827700/);
-assert.match(builtIndex,/start-dashboard-71510\.js\?v=827700/);
+assert.equal(read('www/basisdashboard.js'),read('basisdashboard.js'));
+assert.equal(read('www/basisdashboard.css'),read('basisdashboard.css'));
+assert.match(builtIndex,/basisdashboard\.js\?v=832110/);
+assert.match(builtIndex,/<meta\s+name="mijnserenity-build"\s+content="8\.32\.11"/i);
+assert.match(builtIndex,/window\.MIJSERENITY_BUILD='8\.32\.11';/);
+assert.match(builtIndex,/auth-bootstrap\.js\?v=832110/);
+assert.match(builtIndex,/start-dashboard-71510\.js\?v=832110/);
 assert.match(builtIndex,/<body[^>]*>\s*<script src="native-app-bridge\.js"><\/script>/i);
-assert.match(builtBootstrap,/const BUILD='8\.27\.7';/);
-assert.match(builtBootstrap,/const VERSION='827700';/);
+assert.match(builtBootstrap,/const BUILD='8\.32\.11';/);
+assert.match(builtBootstrap,/const VERSION='832110';/);
 assert.match(builtBridge,/mijnserenity\.nl/);
 
 const retiredNativeAssets=[
@@ -71,5 +72,5 @@ for(const asset of retiredNativeAssets){
 }
 
 console.log(`Statische appbestanden: OK (${new Set(localReferences).size} HTML, ${new Set(cachedFiles).size} cache)`);
-console.log('Fase-1 native/web pariteit: OK (dashboard 8.27.7, native API bridge actief)');
+console.log('Fase-1 native/web pariteit: OK (dashboard 8.32.11, native API bridge actief)');
 console.log('Fase-2 oude code: OK (één Start-renderer, legacy dashboardassets niet in native build)');

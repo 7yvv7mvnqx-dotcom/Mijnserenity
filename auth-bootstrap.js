@@ -9,7 +9,7 @@
   window.__msVictronEnergy71950=true;
   window.__msVictronEnergy71960=true;
 
-  const BUILD='8.32.9';
+  const BUILD='8.32.11';
   const VERSION='830100';
   const CORE_SCRIPT='/app.js?v=832070';
   const loaded=new Set();
@@ -29,8 +29,8 @@
   const LIVE_BACKGROUND=[
     `/runtime-performance-71700.js?v=${VERSION}`,
     `/victron-diagnostics.js?v=${VERSION}`,
-    `/ha-live-bridge.js?v=${VERSION}`,
-    `/technical-live-sync.js?v=${VERSION}`,
+    `/ha-live-bridge.js?v=832110`,
+    `/technical-live-sync.js?v=832110`,
     `/technical-event-photos-8327.js?v=832070`,
     `/boat-intelligence-maintenance-8328.js?v=832080`,
     `/auto-stop-confirmation-8236.js?v=${VERSION}`

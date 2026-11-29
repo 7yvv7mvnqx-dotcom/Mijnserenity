@@ -9,7 +9,7 @@ window.__msApprovedDashboard8263=true;
 window.__msApprovedDashboard8260=true;
 window.__msVictronEmbedded8319=true;
 
-const BUILD='8.32.4';
+const BUILD='8.32.11';
 const TOKEN='832040';
 const ROOT='ms8210Start';
 const STYLE='ms8280LandscapeStyle';
@@ -45,7 +45,7 @@ function installStyle(){
     hun eigen overflow-blokkade. */
  html,body{margin:0!important;width:100%!important;min-height:100%!important;height:auto!important;overflow-x:hidden!important;background:#02131e!important}
  body #appView > #costs:not(.hidden){padding-bottom:calc(116px + env(safe-area-inset-bottom,0px))!important;scroll-padding-bottom:116px}
- body.ms8263-home-active{margin:0!important;background:#02131e!important;overflow:hidden!important;overscroll-behavior:none!important}
+ body.ms8263-home-active:has(#appView:not(.hidden)){margin:0!important;background:#02131e!important;overflow:hidden!important;overscroll-behavior:none!important}
  body.ms8263-home-active #appView>.tabs,body.ms8263-home-active>.bottom-nav,body.ms8263-home-active #appView>.bottom-nav{display:none!important}
  #dashboard.ms8255-reference-dashboard{padding:0!important;margin:0!important;max-width:none!important;background:#02131e!important;overflow:hidden!important}
  #${ROOT}{display:block!important;position:fixed!important;inset:0!important;width:100vw!important;max-width:none!important;height:100dvh!important;min-height:100dvh!important;margin:0!important;padding:0!important;background:#02131e!important;color:#fff!important;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;overflow:hidden!important;-webkit-font-smoothing:antialiased}
@@ -721,32 +721,7 @@ function syncReference(){
 }
 
 
-const HEATER_KEY='mijnserenity_nordkapp_dashboard';
-function readHeater(){
- try{return Object.assign({power:false,auto:true,temp:20},JSON.parse(localStorage.getItem(HEATER_KEY)||'{}'))}
- catch(_){return{power:false,auto:true,temp:20}}
-}
-function saveHeater(next){
- const state=Object.assign(readHeater(),next||{});
- state.temp=Math.max(8,Math.min(30,Math.round(Number(state.temp)||20)));
- try{localStorage.setItem(HEATER_KEY,JSON.stringify(state))}catch(_){}
- renderHeater(state);
- window.dispatchEvent(new CustomEvent('mijnserenity:heater-control',{detail:Object.assign({source:'dashboard'},state)}));
-}
-function renderHeater(state=readHeater()){
- const power=$('msrHeaterPower'),auto=$('msrHeaterAuto');
- setText('msrHeaterTemp',state.temp+'°');
- setText('msrHeaterState',state.power?'Aan · '+state.temp+'°':(state.auto?'Stand-by · Auto':'Uit'));
- if(power){power.classList.toggle('on',!!state.power);power.setAttribute('aria-pressed',String(!!state.power));power.querySelector('span').textContent=state.power?'Aan':'Uit'}
- if(auto){auto.classList.toggle('on',!!state.auto);auto.setAttribute('aria-pressed',String(!!state.auto))}
-}
-function bindHeater(){
- $('msrHeaterPower')?.addEventListener('click',()=>{const s=readHeater();saveHeater({power:!s.power})});
- $('msrHeaterDown')?.addEventListener('click',()=>{const s=readHeater();saveHeater({temp:s.temp-1})});
- $('msrHeaterUp')?.addEventListener('click',()=>{const s=readHeater();saveHeater({temp:s.temp+1})});
- $('msrHeaterAuto')?.addEventListener('click',()=>{const s=readHeater();saveHeater({auto:!s.auto})});
- renderHeater();
-}
+
 
 
 const ALARM_SNOOZE_KEY='mijnserenity_alarm_banner_snooze_v8301';
@@ -899,7 +874,6 @@ function bind(){
    const day=root.dataset.theme==='day';root.dataset.theme=day?'night':'day';
    setText('ms8263ThemeLabel',day?'Nacht':'Dag');
  });
- bindHeater();
  rootQuery('.ms8263-sheet')?.addEventListener('click',e=>{if(e.target.classList.contains('ms8263-sheet'))closeMore()});
  rootQuery('.ms8263-sheet-close')?.addEventListener('click',closeMore);
 }
@@ -1147,6 +1121,7 @@ function apply(){
     <div class="msr-brand"><strong>Serenity</strong><div class="msr-wave"></div><small>MY BOAT · MY FREEDOM</small></div>
     <nav class="msr-nav" aria-label="Hoofdnavigatie">
       <button class="active" data-ms8263-go="dashboard">${icon.home}<span>Home</span></button>
+      <a class="msr-action" href="./#dashboard">Basisdashboard</a>
       <button data-ms8263-go="live">${icon.route}<span>Varen</span></button>
       <button data-ms8263-go="map">${icon.map}<span>Kaart</span></button>
       <button data-ms8263-go="logbook">${icon.log}<span>Logboek</span></button>
@@ -1249,17 +1224,9 @@ function apply(){
           <div class="msr-status-item"><span class="msr-check">✓</span><div><strong>SmartShunt</strong><small>Actief</small></div></div>
           <div class="msr-status-item"><span class="msr-check">✓</span><div><strong>Motor</strong><small>Stand-by</small></div></div>
           <div class="msr-status-item"><span class="msr-check">✓</span><div><strong>Zonnepanelen</strong><small id="msrSolarSub">Laden (20,1 V)</small></div></div>
-          <div class="msr-status-item"><span class="msr-check">✓</span><div><strong>Nordkapp GEN3</strong><small id="msrHeaterState">Stand-by · Auto</small></div></div>
+          <div class="msr-status-item"><span class="msr-check">✓</span><div><strong>Nordkapp GEN3</strong><small id="msrHeaterState">Bediening op het basisdashboard</small></div></div>
         </div>
-        <div class="msr-heater" aria-label="Bijverwarming">
-          <button type="button" id="msrHeaterPower" class="msr-heater-power" aria-pressed="false">⏻ <span>Uit</span></button>
-          <div class="msr-heater-temp" aria-label="Gewenste temperatuur">
-            <button type="button" id="msrHeaterDown" aria-label="Temperatuur lager">−</button>
-            <strong id="msrHeaterTemp">20°</strong>
-            <button type="button" id="msrHeaterUp" aria-label="Temperatuur hoger">+</button>
-          </div>
-          <button type="button" id="msrHeaterAuto" class="msr-heater-auto on" aria-pressed="true">AUTO</button>
-        </div>
+        <a class="msr-action" href="./#dashboard">Verwarming bedienen op het basisdashboard</a>
         <button class="msr-action" data-ms8263-go="technical">Naar techniek <span>›</span></button>
       </section>
 

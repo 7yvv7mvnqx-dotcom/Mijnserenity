@@ -285,6 +285,7 @@
     if(installed)return;installed=true;wrap();installWarningFilter();hideManual();
     markVrm(window.MIJSERENITY_VRM_DIAGNOSTICS);sync({render:true,full:false});
     setTimeout(refresh,300);
+    window.addEventListener('mijnserenity:live-core-ready',refresh,{once:true});
     setInterval(()=>{if(document.visibilityState==='visible')refresh()},RECOVERY_MS);
     window.addEventListener('mijnserenity-ha-state-updated',()=>{markHa();sync({render:true,full:false})});
     window.addEventListener('mijnserenity-ha-connected',()=>setTimeout(refresh,250));
