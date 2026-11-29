@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0c1824">
+  <title>MijnSerenity</title>
+  <link rel="stylesheet" href="./serenity.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script type="module" src="./main.js"></script>
+</head>
+<body>
+<main class="shell">
+  <header class="top">
+    <h1>MijnSerenity</h1>
+    <button type="button" id="menu-button" hidden>Menu</button>
+  </header>
+  <section id="access" class="panel access">
+    <h2>Inloggen</h2>
+    <form id="sign-in">
+      <label>E-mailadres <input name="email" type="email" autocomplete="username" required></label>
+      <label>Wachtwoord <input name="password" type="password" autocomplete="current-password" required></label>
+      <button class="primary">Inloggen</button>
+    </form>
+    <button type="button" id="demo-button" class="quiet">Bekijk met voorbeeldgegevens</button>
+  </section>
+  <p id="notice" class="notice" role="status" hidden></p>
+  <section id="dashboard" aria-label="Boorddashboard" hidden>
+    <div class="dashboard-top">
+      <p id="dashboard-status" class="subtle"></p>
+      <button type="button" id="refresh">Vernieuwen</button>
+    </div>
+    <div class="board">
+      <section class="panel">
+        <h2>Accu’s</h2>
+        <div id="batteries"></div>
+      </section>
+      <section class="panel">
+        <h2>Tanks</h2>
+        <div id="tanks"></div>
+      </section>
+      <section class="panel">
+        <h2>Bediening</h2>
+        <div id="devices"></div>
+        <button type="button" id="connections-button" class="quiet">Koppelingen</button>
+      </section>
+    </div>
+  </section>
+</main>
+<dialog id="menu" aria-labelledby="menu-title">
+  <header class="dialog-title">
+    <h2 id="menu-title">Menu</h2>
+    <form method="dialog"><button>Sluiten</button></form>
+  </header>
+  <nav id="legacy-pages" aria-label="Bestaande pagina’s">
+    <a href="/?serenityPage=map#map">Kaart</a>
+    <a href="/?serenityPage=live#live">Live varen</a>
+    <a href="/?serenityPage=logbook#logbook">Logboek</a>
+    <a href="/?serenityPage=technical#technical">Techniek</a>
+    <a href="/?serenityPage=planner#planner">Reisplanner</a>
+    <a href="/?serenityPage=entertainment#entertainment">Home Assistant</a>
+    <a href="/">Bestaande MijnSerenity</a>
+  </nav>
+  <button type="button" id="sign-out">Uitloggen</button>
+</dialog>
+<dialog id="connections" aria-labelledby="connections-title">
+  <header class="dialog-title">
+    <h2 id="connections-title">Koppelingen</h2>
+    <form method="dialog"><button>Sluiten</button></form>
+  </header>
+  <form id="vrm-settings">
+    <label>Victron VRM-token <input name="token" type="password" autocomplete="off" spellcheck="false"></label>
+    <button>Token opslaan</button>
+  </form>
+  <form id="ha-settings">
+    <label>Home Assistant-adres <input name="address" type="url" placeholder="https://…" autocomplete="url" required></label>
+    <button>Koppel Home Assistant</button>
+  </form>
+  <p id="connection-status" class="subtle" role="status"></p>
+</dialog>
+<template id="reading">
+  <article class="reading">
+    <div class="row"><h3></h3><strong></strong></div>
+    <progress max="100" hidden></progress>
+    <p class="subtle detail"></p>
+  </article>
+</template>
+<template id="device">
+  <button class="device" type="button"><span></span><strong></strong></button>
+</template>
+</body>
+</html>
