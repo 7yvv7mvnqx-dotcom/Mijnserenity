@@ -36,8 +36,8 @@ progress { display: block; appearance: none; width: 100%; margin: 8px 0 0; heigh
 progress::-webkit-progress-bar { background: #354f65; }
 progress::-webkit-progress-value { background: var(--accent); }
 progress::-moz-progress-bar { background: var(--accent); }
-button, nav a, input { min-height: 46px; border: 1px solid #587286; border-radius: 9px; background: #1e3548; color: var(--text); font: inherit; padding: 8px 12px; }
-button, nav a { cursor: pointer; font-weight: 650; text-align: left; }
+button, nav a, .action, input { min-height: 46px; border: 1px solid #587286; border-radius: 9px; background: #1e3548; color: var(--text); font: inherit; padding: 8px 12px; }
+button, nav a, .action { cursor: pointer; font-weight: 650; text-align: left; }
 button:disabled { cursor: default; opacity: .76; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .device { width: 100%; margin-bottom: 8px; gap: 8px; }
@@ -62,3 +62,10 @@ nav a { display: flex; align-items: center; text-decoration: none; }
   .board { grid-template-columns: 1fr; gap: 12px; }
   .top { margin-bottom: 14px; }
 }
+
+.action { display: inline-flex; align-items: center; text-decoration: none; }
+.panel-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.page-title { margin: 8px 0; font-size: 1.7rem; }
+.victron-status { margin-bottom: 15px; }
+.victron-links { display: flex; flex-wrap: wrap; gap: 12px; align-items: start; margin-top: 16px; }
+.victron-links p { margin-top: 5px; }

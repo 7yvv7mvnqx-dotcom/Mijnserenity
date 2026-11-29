@@ -107,12 +107,40 @@ export function example() {
     ]),
     victron: {
       sampledAt: new Date().toISOString(),
-      battery: { soc: 78, voltage: 13.28, power: -126, starterVoltage: 12.66 },
+      battery: { soc: 78, voltage: 13.28, current: -9.5, power: -126, starterVoltage: 12.66 },
+      solar: { power: 146, pvVoltage: 21.4, chargeCurrent: 10.6 },
+      ac: { shoreConnected: false, inputVoltage: 0, inputPower: 0, outputPower: 180, dcPower: -200 },
       tanks: {
         water: { levelPct: 62, capacityLiters: 300, remainingLiters: 186 },
         fuel: { levelPct: 54 },
         waste: { levelPct: 18 }
       }
     }
+  };
+}
+
+export function victronReadings(victron) {
+  const at = victron?.sampledAt;
+  const battery = victron?.battery;
+  const solar = victron?.solar;
+  const ac = victron?.ac;
+  const row = (name, value, digits, unit) => ({ name, reading: measurement(value, at), digits, unit });
+  const chargerPower = ac?.shoreConnected === true && ac.dcPower != null ? Math.max(0, ac.dcPower) : null;
+  return {
+    battery: [
+      row('Accustroom', battery?.current, 1, ' A')
+    ],
+    solar: [
+      row('Vermogen gemeten MPPT', solar?.power, 0, ' W'),
+      row('Paneelspanning', solar?.pvVoltage, 1, ' V'),
+      row('Laadstroom', solar?.chargeCurrent, 1, ' A')
+    ],
+    ac: [
+      row('Walspanning', ac?.inputVoltage, 0, ' V'),
+      row('Afname walstroom', ac?.inputPower, 0, ' W'),
+      row('230 V-verbruik', ac?.outputPower, 0, ' W'),
+      row('Laadvermogen MultiPlus', chargerPower, 0, ' W')
+    ],
+    shore: typeof ac?.shoreConnected === 'boolean' ? { connected: ac.shoreConnected, reading: measurement(1, at) } : null
   };
 }

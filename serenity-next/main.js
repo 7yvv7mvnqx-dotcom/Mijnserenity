@@ -1,6 +1,6 @@
 import { createCloud, getBoat, readTechnical, readVictron, getVrmToken, saveVrmToken, readJson } from './data.js';
 import { changePower, completeHaLogin, connectHa, deviceStatus, isHaConfigured, readHa } from './home-assistant.js';
-import { ageLabel, batteries, controls, example, old, quantity, tanks } from './measurements.js';
+import { ageLabel, batteries, controls, example, old, quantity, tanks, victronReadings } from './measurements.js?v=victron-1';
 
 const $ = id => document.getElementById(id);
 const client = createCloud();
@@ -11,6 +11,7 @@ let activeCommand = '';
 let settingsMessage = '';
 let refreshIssues = [];
 let lastRefresh = 0;
+let victronState = 'idle';
 let data = emptyData();
 
 function emptyData() {
@@ -23,12 +24,35 @@ function notice(message = '') {
 }
 
 function showBoard(visible) {
-  $('dashboard').hidden = !visible;
   $('menu-button').hidden = !visible;
   $('access').hidden = visible;
   $('connections-button').hidden = demo;
   $('legacy-pages').hidden = demo;
   $('sign-out').textContent = demo ? 'Demo afsluiten' : 'Uitloggen';
+  render();
+}
+
+function openVictron() {
+  return !$('access').hidden ? false : location.hash === '#victron';
+}
+
+function renderVictron() {
+  const readings = victronReadings(data.victron);
+  renderReadings($('victron-batteries'), [...batteries(data), ...readings.battery]);
+  renderReadings($('victron-solar'), readings.solar);
+  renderReadings($('victron-ac'), readings.ac);
+  const state = demo ? 'Voorbeeldgegevens'
+    : refreshing ? 'Victron-gegevens ophalen…'
+    : victronState === 'offline' ? 'Victron offline'
+    : victronState === 'missing' ? 'Nog geen VRM-token op dit toestel'
+    : victronState === 'online' ? 'Victron VRM' : '';
+  const shore = readings.shore;
+  const connection = shore && (demo || (victronState === 'online' && !old(shore.reading)))
+    ? 'Walstroom ' + (shore.connected ? 'aangesloten' : 'losgekoppeld')
+    : 'Walstroomstatus onbekend';
+  $('victron-status').textContent = [state, connection].filter(Boolean).join(' · ');
+  $('victron-links').hidden = demo;
+  $('victron-refresh').disabled = refreshing;
 }
 
 function renderReadings(container, rows) {
@@ -74,7 +98,15 @@ function renderDevices() {
 }
 
 function render() {
-  if ($('dashboard').hidden) return;
+  const unlocked = $('access').hidden;
+  const victronOpen = openVictron();
+  $('dashboard').hidden = !unlocked || victronOpen;
+  $('victron').hidden = !victronOpen;
+  if (!unlocked) return;
+  if (victronOpen) {
+    renderVictron();
+    return;
+  }
   renderReadings($('batteries'), batteries(data));
   renderReadings($('tanks'), tanks(data));
   renderDevices();
@@ -102,7 +134,12 @@ async function refresh() {
     ]);
     if (boat !== selectedBoat || demo) return;
     if (technical.status === 'fulfilled') data.technical = technical.value;
-    if (victron.status === 'fulfilled' && victron.value) data.victron = victron.value;
+    if (victron.status === 'fulfilled') {
+      data.victron = victron.value;
+      victronState = victron.value ? 'online' : 'missing';
+    } else {
+      victronState = 'offline';
+    }
     data.entities = new Map((ha.status === 'fulfilled' ? ha.value || [] : []).map(item => [item.entity_id, item]));
     lastRefresh = Date.now();
     refreshIssues = [
@@ -124,6 +161,7 @@ async function openAccount(session) {
   boat = selectedBoat;
   demo = false;
   data = emptyData();
+  victronState = 'idle';
   const saved = readJson(localStorage, 'mijnserenity-ha-v1-' + boat.id);
   if (saved?.mappings?.heater) data.heater = saved.mappings.heater;
   try { await completeHaLogin(boat.id); }
@@ -180,16 +218,29 @@ $('sign-out').onclick = async () => {
   demo = false;
   data = emptyData();
   lastRefresh = 0;
+  victronState = 'idle';
   showBoard(false);
   notice();
 };
 $('refresh').onclick = refresh;
+$('victron-refresh').onclick = refresh;
+window.addEventListener('hashchange', () => {
+  $('menu').close();
+  render();
+  if (openVictron()) $('victron-title').focus();
+});
+$('menu').addEventListener('click', event => {
+  if (event.target.closest('a[href^="#"]')) $('menu').close();
+});
 
-$('connections-button').onclick = () => {
+function openConnections() {
+  if (!boat || demo) return;
   settingsMessage = '';
   updateSettings();
   $('connections').showModal();
-};
+}
+$('connections-button').onclick = openConnections;
+$('victron-settings').onclick = openConnections;
 
 $('vrm-settings').addEventListener('submit', async event => {
   event.preventDefault();
