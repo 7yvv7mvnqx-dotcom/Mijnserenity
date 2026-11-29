@@ -1,9 +1,11 @@
 import { createCloud, getBoat, readTechnical, readVictron, getVrmToken, saveVrmToken, readJson } from './data.js';
 import { changePower, completeHaLogin, connectHa, deviceStatus, isHaConfigured, readHa } from './home-assistant.js';
-import { ageLabel, batteries, controls, example, old, quantity, tanks, victronReadings } from './measurements.js?v=victron-1';
+import { ageLabel, batteries, controls, example, old, quantity, tanks, victronReadings } from './measurements.js?v=victron-2';
+import { createVictronView } from './victron-live.js?v=victron-2';
 
 const $ = id => document.getElementById(id);
 const client = createCloud();
+const victronView = createVictronView(() => void refresh());
 let boat = null;
 let demo = false;
 let refreshing = false;
@@ -37,10 +39,8 @@ function openVictron() {
 }
 
 function renderVictron() {
-  const readings = victronReadings(data.victron);
-  renderReadings($('victron-batteries'), [...batteries(data), ...readings.battery]);
-  renderReadings($('victron-solar'), readings.solar);
-  renderReadings($('victron-ac'), readings.ac);
+  const readings = victronReadings(data);
+  victronView.update(readings.groups, { demo, refreshing, offline: victronState === 'offline' });
   const state = demo ? 'Voorbeeldgegevens'
     : refreshing ? 'Victron-gegevens ophalen…'
     : victronState === 'offline' ? 'Victron offline'
@@ -162,6 +162,7 @@ async function openAccount(session) {
   demo = false;
   data = emptyData();
   victronState = 'idle';
+  victronView.reset();
   const saved = readJson(localStorage, 'mijnserenity-ha-v1-' + boat.id);
   if (saved?.mappings?.heater) data.heater = saved.mappings.heater;
   try { await completeHaLogin(boat.id); }
@@ -184,6 +185,7 @@ $('demo-button').addEventListener('click', () => {
   demo = true;
   boat = null;
   data = example();
+  victronView.reset();
   notice();
   showBoard(true);
   render();
@@ -219,6 +221,7 @@ $('sign-out').onclick = async () => {
   data = emptyData();
   lastRefresh = 0;
   victronState = 'idle';
+  victronView.reset();
   showBoard(false);
   notice();
 };
@@ -226,6 +229,7 @@ $('refresh').onclick = refresh;
 $('victron-refresh').onclick = refresh;
 window.addEventListener('hashchange', () => {
   $('menu').close();
+  victronView.close();
   render();
   if (openVictron()) $('victron-title').focus();
 });

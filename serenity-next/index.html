@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0c1824">
   <title>MijnSerenity</title>
-  <link rel="stylesheet" href="./serenity.css?v=victron-1">
+  <link rel="stylesheet" href="./serenity.css?v=victron-2">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-  <script type="module" src="./main.js?v=victron-1"></script>
+  <script type="module" src="./main.js?v=victron-2"></script>
 </head>
 <body>
 <main class="shell">
@@ -56,20 +56,7 @@
     </div>
     <h2 id="victron-title" class="page-title" tabindex="-1">Victron</h2>
     <p id="victron-status" class="subtle victron-status" role="status"></p>
-    <div class="board">
-      <section class="panel">
-        <h2>Accu’s</h2>
-        <div id="victron-batteries"></div>
-      </section>
-      <section class="panel">
-        <h2>Zonnepanelen</h2>
-        <div id="victron-solar"></div>
-      </section>
-      <section class="panel">
-        <h2>MultiPlus en walstroom</h2>
-        <div id="victron-ac"></div>
-      </section>
-    </div>
+    <div id="victron-instruments" class="board"></div>
     <div id="victron-links" class="victron-links">
       <button type="button" id="victron-settings" class="quiet">Victron-koppeling</button>
       <div>
@@ -113,6 +100,26 @@
     <button>Koppel Home Assistant</button>
   </form>
   <p id="connection-status" class="subtle" role="status"></p>
+</dialog>
+<dialog id="victron-detail" aria-labelledby="victron-detail-title">
+  <header class="dialog-title">
+    <h2 id="victron-detail-title">Meetwaarde</h2>
+    <form method="dialog"><button>Sluiten</button></form>
+  </header>
+  <div class="victron-detail-reading">
+    <strong id="victron-detail-value"></strong>
+    <p id="victron-detail-age" class="subtle"></p>
+  </div>
+  <p id="victron-detail-info"></p>
+  <section class="victron-trend" aria-labelledby="victron-trend-title">
+    <h3 id="victron-trend-title">Verloop tijdens deze sessie</h3>
+    <p id="victron-trend-text" class="subtle"></p>
+    <svg id="victron-trend-chart" viewBox="0 0 320 115" preserveAspectRatio="none" aria-hidden="true" hidden></svg>
+  </section>
+  <div class="victron-detail-links">
+    <button type="button" id="victron-detail-refresh">Vernieuwen</button>
+    <a id="victron-detail-vrm" class="action" href="https://vrm.victronenergy.com/" target="_blank" rel="noopener noreferrer">Uitgebreide historie in VRM</a>
+  </div>
 </dialog>
 <template id="reading">
   <article class="reading">

@@ -69,3 +69,41 @@ nav a { display: flex; align-items: center; text-decoration: none; }
 .victron-status { margin-bottom: 15px; }
 .victron-links { display: flex; flex-wrap: wrap; gap: 12px; align-items: start; margin-top: 16px; }
 .victron-links p { margin-top: 5px; }
+
+.instrument-gauge {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  padding: 12px 10px 9px;
+  margin: 0 0 16px;
+  background: #102131;
+}
+.instrument-gauge-label { font-size: .9rem; text-align: center; }
+.instrument-face { display: grid; align-items: end; justify-items: center; width: min(100%, 195px); }
+.instrument-face > * { grid-area: 1 / 1; }
+.instrument-face svg { width: 100%; }
+.instrument-value { margin-bottom: 4px; font-size: clamp(1.7rem, 4vw, 2.6rem); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.instrument-scale { font-variant-numeric: tabular-nums; font-size: .78rem; }
+.gauge-track, .gauge-fill { fill: none; stroke-width: 9; }
+.gauge-track { stroke: #364e63; }
+.gauge-fill { stroke: var(--accent); }
+.instrument-gauge[data-old="true"] .gauge-fill { stroke: var(--warn); }
+.instrument-gauge[data-old="true"] .instrument-value,
+.instrument-cell[data-old="true"] strong { color: var(--warn); }
+.instrument-table { width: 100%; border-collapse: collapse; text-align: left; }
+.instrument-table thead th { padding: 0 0 6px; color: var(--muted); font-size: .8rem; font-weight: 620; }
+.instrument-table tr > :last-child { text-align: right; }
+.instrument-table tbody tr { border-top: 1px solid var(--line); }
+.instrument-table tbody th { font-size: .86rem; font-weight: 570; overflow-wrap: anywhere; padding-right: 5px; }
+.instrument-cell { width: 100%; display: inline-flex; justify-content: flex-end; align-items: center; gap: 5px; border: 0; padding-inline: 4px 0; background: transparent; white-space: nowrap; font-size: .92rem; font-variant-numeric: tabular-nums; }
+.instrument-chevron { color: var(--accent); font-weight: 700; font-size: 1.15rem; }
+.victron-detail-reading { display: grid; gap: 3px; margin-bottom: 14px; }
+.victron-detail-reading strong { font-size: 2.45rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.victron-trend { margin: 16px 0; padding: 12px; border: 1px solid var(--line); border-radius: 9px; background: #102131; }
+.victron-trend svg { display: block; width: 100%; height: 110px; margin-top: 8px; }
+.victron-chart-grid { fill: none; stroke: var(--line); }
+.victron-chart-line { fill: none; stroke: var(--accent); stroke-width: 2; }
+.victron-chart-point { fill: var(--accent); }
+.victron-detail-links { display: flex; gap: 8px; flex-wrap: wrap; }
+.instrument-table tbody tr { cursor: pointer; }
+.instrument-table tbody tr:hover, .instrument-table tbody tr:focus-within { background: #1b3347; }

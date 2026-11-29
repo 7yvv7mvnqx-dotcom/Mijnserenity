@@ -39,9 +39,9 @@ export function batteries({ technical, victron, entities }) {
     && number(item.state) != null);
   const thruster = thrusters.length === 1 ? thrusters[0] : null;
   return [
-    { name: 'Huishoudaccu’s', reading: soc, digits: 0, unit: '%', featured: true, detail: volts + ' · ' + watts },
-    { name: 'Startaccu’s', reading: meter('starterVoltage', 'startVoltage'), digits: 2, unit: ' V' },
-    { name: 'Hekschroefaccu', reading: newest(
+    { id: 'soc', name: 'Huishoudaccu’s', reading: soc, digits: 0, unit: '%', featured: true, detail: volts + ' · ' + watts },
+    { id: 'starter', name: 'Startaccu’s', reading: meter('starterVoltage', 'startVoltage'), digits: 2, unit: ' V' },
+    { id: 'thruster', name: 'Hekschroefaccu', reading: newest(
       measurement(victron?.battery?.thrusterVoltage, victron?.sampledAt),
       measurement(thruster?.state, thruster?.last_reported || thruster?.last_updated),
       measurement(technical.thrusterVoltage)
@@ -119,27 +119,45 @@ export function example() {
   };
 }
 
-export function victronReadings(victron) {
+export function victronReadings(data) {
+  const { victron, technical, entities } = data;
   const at = victron?.sampledAt;
   const battery = victron?.battery;
   const solar = victron?.solar;
   const ac = victron?.ac;
-  const row = (name, value, digits, unit) => ({ name, reading: measurement(value, at), digits, unit });
+  const row = (id, name, value, digits, unit, recordedAt = at) => ({
+    id, name, reading: measurement(value, recordedAt), digits, unit
+  });
+  const batteryRow = (id, name, field, stored, entityId, digits, unit) => {
+    const entity = entities.get(entityId);
+    const result = row(id, name, battery?.[field], digits, unit);
+    result.reading = newest(result.reading,
+      measurement(entity?.state, entity?.last_reported || entity?.last_updated),
+      measurement(technical[stored]));
+    return result;
+  };
+  const [soc, starter, thruster] = batteries(data);
   const chargerPower = ac?.shoreConnected === true && ac.dcPower != null ? Math.max(0, ac.dcPower) : null;
   return {
-    battery: [
-      row('Accustroom', battery?.current, 1, ' A')
-    ],
-    solar: [
-      row('Vermogen gemeten MPPT', solar?.power, 0, ' W'),
-      row('Paneelspanning', solar?.pvVoltage, 1, ' V'),
-      row('Laadstroom', solar?.chargeCurrent, 1, ' A')
-    ],
-    ac: [
-      row('Walspanning', ac?.inputVoltage, 0, ' V'),
-      row('Afname walstroom', ac?.inputPower, 0, ' W'),
-      row('230 V-verbruik', ac?.outputPower, 0, ' W'),
-      row('Laadvermogen MultiPlus', chargerPower, 0, ' W')
+    groups: [
+      { name: 'Accu’s', gauge: 'soc', rows: [
+        { ...soc, name: 'Huishoudaccu · lading' },
+        batteryRow('house-voltage', 'Huishoudaccu · spanning', 'voltage', 'houseVoltage', 'sensor.vrm_voltage', 2, ' V'),
+        batteryRow('house-power', 'Huishoudaccu · vermogen', 'power', 'housePower', 'sensor.vrm_battery_power', 0, ' W'),
+        batteryRow('house-current', 'Huishoudaccu · stroom', 'current', 'houseCurrent', 'sensor.vrm_current', 1, ' A'),
+        starter, thruster
+      ] },
+      { name: 'Zonnepanelen', gauge: 'solar-power', rows: [
+        row('solar-power', 'Vermogen gemeten MPPT', solar?.power, 0, ' W'),
+        row('solar-voltage', 'Paneelspanning', solar?.pvVoltage, 1, ' V'),
+        row('solar-current', 'Laadstroom', solar?.chargeCurrent, 1, ' A')
+      ] },
+      { name: 'MultiPlus en walstroom', gauge: 'ac-load', rows: [
+        row('ac-load', '230 V-verbruik', ac?.outputPower, 0, ' W'),
+        row('ac-voltage', 'Walspanning', ac?.inputVoltage, 0, ' V'),
+        row('ac-input', 'Afname walstroom', ac?.inputPower, 0, ' W'),
+        row('ac-charge', 'Laadvermogen MultiPlus', chargerPower, 0, ' W')
+      ] }
     ],
     shore: typeof ac?.shoreConnected === 'boolean' ? { connected: ac.shoreConnected, reading: measurement(1, at) } : null
   };
