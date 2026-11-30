@@ -614,7 +614,31 @@ function openTankOverview(){
  window.ms8216SyncVictronTanks?.();window.ms8278RefreshVictron?.();
 }
 
+
+function openEnergyOverview(){
+ let d=document.getElementById('msEnergyOverview');
+ if(!d){
+ d=document.createElement('dialog');d.id='msEnergyOverview';d.style.cssText='box-sizing:border-box;width:min(100%,900px);max-width:100%;height:100dvh;max-height:100dvh;margin:auto;padding:20px;border:0;background:#082535;color:#fff;overflow:auto';
+ d.innerHTML='<style>#msEnergyOverview::backdrop{background:#03131f}#msEnergyOverview .energygrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}#msEnergyOverview article{border:1px solid #34596c;border-radius:18px;padding:18px;background:#103447}#msEnergyOverview button,#msEnergyOverview a{display:inline-block;padding:12px;border-radius:12px;color:white;background:#18516b;border:1px solid #47778b;text-decoration:none}#msEnergyOverview .energyvalue{font-size:36px;font-weight:800;color:#65e4b0}#msEnergyOverview .energybar{height:12px;border-radius:8px;background:#071d2c;overflow:hidden}#msEnergyOverview .energybar i{display:block;height:100%;background:#65e4b0}</style><header style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><button data-close>← Terug</button><h2 style="flex:1">Energie</h2><button data-refresh>↻ Vernieuwen</button></header><p data-status></p><div class="energygrid"></div><p><a href="https://vrm.victronenergy.com/installation/1003203/dashboard" target="_blank" rel="noopener noreferrer">Victron VRM live ↗</a></p>';
+ document.body.appendChild(d);d.querySelector('[data-close]').onclick=()=>d.close();d.querySelector('[data-refresh]').onclick=async()=>{await Promise.allSettled([window.ms8216SyncVictronTanks?.(),window.ms8278RefreshVictron?.()]);paintEnergy();};d.addEventListener('close',()=>clearInterval(d._energyTimer));
+ }
+ function paintEnergy(){
+ const n=v=>{v=v?.value??v;return v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v))?Number(v):null};
+ const first=(...vs)=>vs.map(n).find(v=>v!==null)??null;
+ const fmt=(v,u,dec=1)=>v===null?'—':v.toLocaleString('nl-NL',{maximumFractionDigits:dec})+' '+u;
+ let t={};try{t=typeof technicalStateCache!=='undefined'?technicalStateCache||{}:{}}catch(_){}
+ const l=window.MIJSERENITY_VRM_LIVE_ENERGY||{},b=l.battery||{},solar=l.solar||{},ac=l.ac||{},at=Date.parse(l.sampledAt||''),fresh=l.success!==false&&Number.isFinite(at)&&Date.now()-at<=600000;
+ const soc=first(b.soc,t.houseSoc),v=first(b.voltage,t.houseVoltage),a=first(b.current,t.houseCurrent),w=first(b.power,t.housePower,v!==null&&a!==null?v*a:null);
+ const shore=typeof ac.shoreConnected==='boolean'?ac.shoreConnected:typeof t.shorePower==='boolean'?t.shorePower:null;
+ d.querySelector('[data-status]').textContent=fresh?'Victron live · '+new Date(at).toLocaleTimeString('nl-NL'):'Laatste bekende waarden · actualiteit niet bevestigd';
+ const rows=[['Huishoudaccu’s',fmt(soc,'%'),fmt(v,'V',2)+' · '+fmt(a,'A')+' · '+fmt(w,'W',0),soc],['Startaccu’s',fmt(first(b.starterVoltage,t.startVoltage),'V',2),'Spanning',null],['Hekschroefaccu',fmt(first(b.bowThrusterVoltage,t.bowVoltage),'V',2),'Spanning indien gekoppeld',null],['Zonnepanelen',fmt(first(solar.power,t.solarPower),'W',0),'Dagopbrengst: '+fmt(first(solar.yieldToday),'kWh',2),null],['Walstroom',shore===null?'—':shore?'Aan':'Uit',fmt(first(ac.inputVoltage,t.shoreVoltage),'V',0),null],['MultiPlus',typeof ac.inverterState==='string'?ac.inverterState:'—','Status indien beschikbaar',null]];
+ const grid=d.querySelector('.energygrid');grid.replaceChildren();for(const [name,value,detail,pct] of rows){const c=document.createElement('article');c.innerHTML='<h3></h3><div class="energyvalue"></div><p></p>';c.querySelector('h3').textContent=name;c.querySelector('.energyvalue').textContent=value;c.querySelector('p').textContent=detail;if(pct!==null&&pct>=0&&pct<=100){const bar=document.createElement('div');bar.className='energybar';const fill=document.createElement('i');fill.style.width=pct+'%';bar.appendChild(fill);c.appendChild(bar)}grid.appendChild(c)}
+ }
+ paintEnergy();if(!d.open)d.showModal();clearInterval(d._energyTimer);d._energyTimer=setInterval(paintEnergy,5000);window.ms8216SyncVictronTanks?.();window.ms8278RefreshVictron?.();
+}
+
 function nav(target){
+ if(target==='energy'){openEnergyOverview();return;}
  if(target==='tanks'){openTankOverview();return;}
  if(!target)return;
  if(target==='dashboard'){
@@ -1213,7 +1237,7 @@ function apply(){
     <section class="msr-panel msr-quick">
       <div class="msr-quick-head"><strong>SNEL NAAR</strong><div class="msr-entry-header" role="group" aria-label="Snelle invoer"><button type="button" class="msr-entry-button" data-msr-quick="technical" aria-label="Technisch logitem toevoegen">＋ Technisch log</button><button type="button" class="msr-entry-button costs" data-msr-quick="costs" aria-label="Kosten toevoegen">＋ Kosten</button></div><button type="button" class="ms-knrm-trigger" data-ms-knrm-help aria-haspopup="dialog" aria-controls="msKnrmHelp">☎ Bel voor hulp</button><button class="msr-edit" data-ms8263-go="settings">Bewerk ✎</button></div>
       <section class="ms8263-features">
-        ${feature('technical','battery','Energie',"Accu's & laden",'green')}
+        ${feature('energy','battery','Energie',"Accu's & laden",'green')}
         ${feature('tanks','cloud','Tanks','Water, diesel, vuilwater','cyan')}
         ${feature('technical','gear','Techniek','Motor, verwarming, systemen','orange')}
         ${feature('map','map','Kaart','Waterkaarten & navigatie','purple')}
@@ -1265,7 +1289,7 @@ function apply(){
           <div class="msr-gauge"><div class="msr-ring" id="msrStartRing" style="--p:71"><strong>71%</strong></div><label>Startaccu</label><small id="msrStartSub">12,76 V<br>Spanning in orde</small></div>
           <div class="msr-gauge"><div class="msr-ring" id="msrWaterRing" style="--p:0"><strong id="msrWaterPct">0%</strong></div><label>Drinkwater</label><small id="msrWaterSub">0 L<br>Victron tank</small></div>
         </div>
-        <button class="msr-action" data-ms8263-go="technical">Naar energie <span>›</span></button>
+        <button class="msr-action" data-ms8263-go="energy">Naar energie <span>›</span></button>
       </section>
     </section>
 
