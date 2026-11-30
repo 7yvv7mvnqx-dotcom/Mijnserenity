@@ -578,7 +578,44 @@ function externalClick(target){
  }
  return false;
 }
+
+function openTankOverview(){
+ let d=document.getElementById('msTankOverview');
+ if(!d){
+ d=document.createElement('dialog');d.id='msTankOverview';
+ d.style.cssText='box-sizing:border-box;width:min(100%,900px);max-width:100%;height:100dvh;max-height:100dvh;margin:auto;padding:20px;border:0;background:#082535;color:#fff;overflow:auto';
+ d.innerHTML='<style>#msTankOverview::backdrop{background:#03131f}#msTankOverview .tankgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}#msTankOverview .tankcard{border:1px solid #34596c;border-radius:18px;padding:18px;background:#103447}#msTankOverview .tankbody{display:flex;align-items:center;gap:18px}#msTankOverview .tankshape{position:relative;width:80px;height:120px;border:2px solid #7996a7;border-radius:12px;overflow:hidden;background:#071d2c;flex-shrink:0}#msTankOverview .tankfill{position:absolute;bottom:0;width:100%}#msTankOverview button{padding:12px;border-radius:12px;color:white;background:#18516b;border:1px solid #47778b}#msTankOverview .tankpct{font-size:36px;font-weight:800}</style><header style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><button data-close>← Terug</button><h2 style="flex:1">Tankoverzicht</h2><button data-refresh>↻ Vernieuwen</button></header><p>Serenity · Voorraad aan boord</p><div class="tankgrid"></div><p><button data-settings>Tankinstellingen en metingen</button></p>';
+ document.body.appendChild(d);
+ d.querySelector('[data-close]').onclick=()=>d.close();
+ d.querySelector('[data-settings]').onclick=()=>{d.close();nav('technical');};
+ d.querySelector('[data-refresh]').onclick=async()=>{await Promise.allSettled([window.ms8216SyncVictronTanks?.(),window.ms8278RefreshVictron?.()]);paintTanks();};
+ d.addEventListener('close',()=>clearInterval(d._tankTimer));
+ }
+ function paintTanks(){
+ const n=v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v))?Number(v):null;
+ let t={},settings={};try{t=typeof technicalStateCache!=='undefined'?technicalStateCache||{}:{};settings=typeof settingsCache!=='undefined'?settingsCache||{}:{}}catch(_){}
+ const l=window.MIJSERENITY_VRM_LIVE_ENERGY||{},at=Date.parse(l.sampledAt||''),fresh=l.success!==false&&Number.isFinite(at)&&Date.now()-at<=600000;
+ const rows=[['water','Drinkwater','#39bdf8','waterPct',300],['fuel','Diesel','#f5b544','fuelPct',n(t.fuelCapacity)||n(settings.tank_capacity)],['waste','Vuilwater','#b29aee','wastePct',n(t.wasteCapacity)]];
+ const grid=d.querySelector('.tankgrid');grid.replaceChildren();
+ for(const [key,name,color,field,capacity] of rows){
+ const liveTank=l.tanks?.[key],lp=l.success!==false?n(liveTank?.levelPct):null,local=n(t[field]),raw=fresh&&lp!==null?lp:local??lp,p=raw!==null&&raw>=0&&raw<=100?raw:null;
+ const c=document.createElement('article');c.className='tankcard';
+ c.innerHTML='<h3></h3><div class="tankbody"><div class="tankshape"><div class="tankfill"></div></div><div><div class="tankpct"></div><p class="tankliters"></p><small class="tankstatus"></small><p class="tanksource"></p></div></div>';
+ c.querySelector('h3').textContent=name;
+ c.querySelector('.tankfill').style.cssText='height:'+(p??0)+'%;background:'+color;
+ c.querySelector('.tankpct').style.color=color;c.querySelector('.tankpct').textContent=p===null?'—':Math.round(p)+'%';
+ c.querySelector('.tankliters').textContent=p!==null&&capacity>0?'Circa '+Math.round(p*capacity/100)+' / '+capacity+' liter':capacity>0?'Tankinhoud '+capacity+' liter':'Tankinhoud onbekend';
+ c.querySelector('.tankstatus').textContent=p===null?'Geen meting':key==='waste'?(p>=75?'Legen aanbevolen':Math.round(100-p)+'% vrije ruimte'):(p<=20?'Lage voorraad':'Voorraad beschikbaar');
+ c.querySelector('.tanksource').textContent=p===null?'Niet beschikbaar':fresh&&lp!==null?'Victron live · '+new Date(at).toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'}):'Laatste bekende stand · actualiteit niet bevestigd';
+ grid.appendChild(c);
+ }
+ }
+ paintTanks();if(!d.open)d.showModal();clearInterval(d._tankTimer);d._tankTimer=setInterval(paintTanks,5000);
+ window.ms8216SyncVictronTanks?.();window.ms8278RefreshVictron?.();
+}
+
 function nav(target){
+ if(target==='tanks'){openTankOverview();return;}
  if(!target)return;
  if(target==='dashboard'){
    try{history.replaceState(null,'',location.pathname+location.search+'#dashboard')}catch(_){}
@@ -1177,7 +1214,7 @@ function apply(){
       <div class="msr-quick-head"><strong>SNEL NAAR</strong><div class="msr-entry-header" role="group" aria-label="Snelle invoer"><button type="button" class="msr-entry-button" data-msr-quick="technical" aria-label="Technisch logitem toevoegen">＋ Technisch log</button><button type="button" class="msr-entry-button costs" data-msr-quick="costs" aria-label="Kosten toevoegen">＋ Kosten</button></div><button type="button" class="ms-knrm-trigger" data-ms-knrm-help aria-haspopup="dialog" aria-controls="msKnrmHelp">☎ Bel voor hulp</button><button class="msr-edit" data-ms8263-go="settings">Bewerk ✎</button></div>
       <section class="ms8263-features">
         ${feature('technical','battery','Energie',"Accu's & laden",'green')}
-        ${feature('technical','cloud','Tanks','Water, diesel, vuilwater','cyan')}
+        ${feature('tanks','cloud','Tanks','Water, diesel, vuilwater','cyan')}
         ${feature('technical','gear','Techniek','Motor, verwarming, systemen','orange')}
         ${feature('map','map','Kaart','Waterkaarten & navigatie','purple')}
         ${feature('logbook','log','Logboek','Nieuwe logregel','navy')}
@@ -1238,7 +1275,7 @@ function apply(){
         <div class="msr-tankline"><span class="ticon">⛽</span><strong>Dieseltank</strong><div class="msr-bar" style="--p:71%"><i id="msrFuelBar" style="width:71%"></i></div><small id="msrFuelPct">71%</small><span>›</span></div>
         <div class="msr-tankline water"><span class="ticon">💧</span><strong>Drinkwater</strong><div class="msr-bar"><i id="msrWaterBar" style="width:0%"></i></div><small id="msrWaterPct2">0%</small><span>›</span></div>
         <div class="msr-tankline water"><span class="ticon">▣</span><strong>Vuilwatertank</strong><div class="msr-bar"><i style="width:100%"></i></div><small>100%</small><span>›</span></div>
-        <button class="msr-action" data-ms8263-go="technical">Alle tanks <span>›</span></button>
+        <button class="msr-action" data-ms8263-go="tanks">Alle tanks <span>›</span></button>
       </section>
 
       <section class="msr-panel msr-card">
