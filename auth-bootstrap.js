@@ -14,6 +14,8 @@
   const CORE_SCRIPT='/app.js?v=832070';
   const loaded=new Set();
   const routeLoads=new Map();
+  const linkedPage=new URLSearchParams(location.search).get('serenityPage');
+  let initialPage=['map','live','logbook','technical','planner','entertainment'].includes(linkedPage)?linkedPage:null;
   let bootFinished=false;
   let bootFailSafe=0;
 
@@ -334,6 +336,13 @@
     window.__ms8202NavigationWrapped=true;
     const original=window.captainNavigate;
     window.captainNavigate=function(route,...args){
+      if(route==='dashboard'&&initialPage){
+        route=initialPage;
+        initialPage=null;
+        if(location.hash!=='#'+route)location.hash=route;
+      }else if(initialPage){
+        initialPage=null;
+      }
       loadRouteModules(route).catch(error=>console.warn('Lazy paginalaad:',route,error));
       return original.call(this,route,...args);
     };
