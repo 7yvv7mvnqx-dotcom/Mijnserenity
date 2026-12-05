@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#061525">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="mijnserenity-build" content="8.32.10">
+<meta name="mijnserenity-build" content="8.32.11">
 <title>MijnSerenity Cloud</title>
 <script>
-window.MIJSERENITY_BUILD='8.32.10';
+window.MIJSERENITY_BUILD='8.32.11';
 window.repairMijnSerenity=async function(){
   const status=document.getElementById('authMsg');
   if(status)status.textContent='App-cache wordt veilig vernieuwd…';
@@ -29,6 +29,7 @@ window.repairMijnSerenity=async function(){
   window.location.replace(url.toString());
 };
 </script>
+<link rel="stylesheet" href="basisdashboard.css?v=832110">
 <link rel="manifest" href="manifest.json?v=715140">
 <link rel="preconnect" href="https://unpkg.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -232,6 +233,35 @@ document.addEventListener('DOMContentLoaded',window.msSyncBuildVersion,{once:tru
   </div>
 
   <section id="dashboard">
+    <div id="serenityBasis" hidden>
+      <header class="basis-header">
+        <h1>MijnSerenity</h1>
+        <button type="button" id="basisMenuButton" aria-haspopup="dialog">Menu</button>
+      </header>
+      <div class="basis-grid">
+        <section class="basis-panel" aria-labelledby="basisBatteryTitle">
+          <h2 id="basisBatteryTitle">Accu’s</h2>
+          <div id="basisBatteries"></div>
+        </section>
+        <section class="basis-panel" aria-labelledby="basisTankTitle">
+          <h2 id="basisTankTitle">Tanks</h2>
+          <div id="basisTanks"></div>
+        </section>
+        <section class="basis-panel" aria-labelledby="basisControlTitle">
+          <h2 id="basisControlTitle">Bediening</h2>
+          <div id="basisControls"></div>
+          <p class="basis-feedback" id="basisControlMessage" role="status"></p>
+        </section>
+      </div>
+      <dialog id="basisMenu" aria-labelledby="basisMenuTitle">
+        <header class="basis-header">
+          <h2 id="basisMenuTitle">Menu</h2>
+          <form method="dialog"><button type="submit" autofocus>Sluiten</button></form>
+        </header>
+        <nav id="basisMenuLinks" aria-label="Pagina’s"></nav>
+      </dialog>
+    </div>
+
 
 <section id="ms71510Dashboard" class="ms71510-dashboard" aria-label="Serenity startdashboard">
   <button type="button" class="ms71514-hero" onclick="captainNavigate('live')" aria-label="Open Live varen">
@@ -4929,7 +4959,7 @@ document.addEventListener('DOMContentLoaded',window.msSyncBuildVersion,{once:tru
   </div>
 </div>
 
-<script src="auth-bootstrap.js?v=832090"></script>
+<script src="auth-bootstrap.js?v=832110"></script>
 <script src="futuristic-analog-7140.js?v=715140"></script>
 <script src="dashboard-analog-7141.js?v=715140"></script>
 <script src="dashboard-premium-7143.js?v=71430"></script>
@@ -5053,7 +5083,8 @@ document.addEventListener('DOMContentLoaded',window.msSyncBuildVersion,{once:tru
 })();
 </script>
 
-  <script src="start-dashboard-71510.js?v=832090"></script>
+  <script src="basisdashboard.js?v=832110"></script>
+  <script src="start-dashboard-71510.js?v=832110"></script>
   <script src="quick-feature-reveal-83014.js?v=832040"></script>
   <script src="poi-regio-filter-71511.js?v=715140"></script>
   <script src="wind-direction-71512.js?v=715140"></script>
