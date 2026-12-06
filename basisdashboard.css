@@ -146,3 +146,8 @@
   #serenityBasis .basis-hero { padding-inline: 14px; }
   #serenityBasis .basis-hero button { max-width: 125px; background: #102a3de6; }
 }
+
+@media (max-width: 600px) {
+  #serenityBasis .basis-hero { min-height: 138px; }
+  #serenityBasis .basis-hero button { font-size: 14px; }
+}

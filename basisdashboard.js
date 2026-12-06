@@ -235,7 +235,8 @@
       clearCamera();
     }
     const { technical, live, diagnosis, entities } = readDashboard();
-    renderRows($('basisBatteries'), batteryRows(technical, live, diagnosis, entities), createReading, updateReading);
+    const batteries = batteryRows(technical, live, diagnosis, entities);
+    renderRows($('basisBatteries'), activePage === 'overview' ? batteries.slice(0, 1) : batteries, createReading, updateReading);
     renderRows($('basisTanks'), tankRows(technical, live), createReading, updateReading);
     renderRows($('basisControls'), deviceRows(technical, entities), createControl, updateControl);
     renderBoordData(technical, live, diagnosis, entities);
@@ -462,10 +463,14 @@
     const shoreRow = typeof ac.shoreConnected === 'boolean' && timestamp(at) >= shore.reading.at
       ? readingRow('shorePower', 'Walstroom', { value: 0, at: timestamp(at) }, '', 0, ac.shoreConnected ? 'Aangesloten' : 'Afwezig')
       : shore;
+    const solarYield = measurement(diagnosis.solar?.yieldToday?.value, diagnosis.sampledAt);
+    const yieldDay = new Date(solarYield.at);
+    const yieldLabel = solarYield.at && yieldDay.toDateString() !== new Date().toDateString()
+      ? 'Zon op ' + yieldDay.toLocaleDateString(locale, { day: 'numeric', month: 'short' }) : 'Zon vandaag';
     const energy = [
       shoreRow,
       readingRow('solar', 'Zonnevermogen', solar, ' W'),
-      readingRow('yield', 'Zon vandaag', measurement(diagnosis.solar?.yieldToday?.value, diagnosis.sampledAt), ' kWh', 2)
+      readingRow('yield', yieldLabel, solarYield, ' kWh', 2)
     ];
     if (activePage !== 'overview') energy.push(
       readingRow('ac-in', 'MultiPlus AC-ingang', input, ' V', 1),
