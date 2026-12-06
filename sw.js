@@ -5,6 +5,9 @@ const TOKEN='832090';
 const CORE=[
   '/',
   '/index.html',
+  '/basisdashboard.js?v=serenity-preview-1',
+  '/basisdashboard.css?v=serenity-preview-1',
+  '/serenity-dashboard-boat-20260909.webp',
   `/technical-event-photos-8327.js?v=${TOKEN}`,
   `/technical-event-photos-8327.css?v=${TOKEN}`,
   '/boat-intelligence-maintenance-8328.js?v=832080',

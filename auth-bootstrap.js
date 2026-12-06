@@ -29,8 +29,8 @@
   const LIVE_BACKGROUND=[
     `/runtime-performance-71700.js?v=${VERSION}`,
     `/victron-diagnostics.js?v=${VERSION}`,
-    `/ha-live-bridge.js?v=${VERSION}`,
-    `/technical-live-sync.js?v=${VERSION}`,
+    `/ha-live-bridge.js?v=serenity-preview-1`,
+    `/technical-live-sync.js?v=serenity-preview-1`,
     `/technical-event-photos-8327.js?v=832070`,
     `/boat-intelligence-maintenance-8328.js?v=832080`,
     `/auto-stop-confirmation-8236.js?v=${VERSION}`
