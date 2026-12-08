@@ -6,7 +6,7 @@
   const OAUTH_STATE_KEY='mijnserenity-ha-oauth-state-v733';
   const SELECT_KEY='mijnserenity-ha-selection-v733';
   const LIVE_CAMERA_KEY='mijnserenity-ha-live-cameras-v733';
-  const ALLOWED_DOMAINS=new Set(['light','media_player','remote','camera','switch','scene','sensor','binary_sensor','device_tracker','person']);
+  const ALLOWED_DOMAINS=new Set(['light','media_player','remote','camera','switch','climate','scene','sensor','binary_sensor','device_tracker','person']);
   let installed=false;
   let discovered=[];
   let stateMap=new Map();
@@ -15,6 +15,8 @@
   let socketToken='';
   let socketId=1;
   let stateSubscriptionActive=false;
+  let stateRequest=null;
+  let lastSnapshotAt=0;
   const pending=new Map();
 
   const escape=value=>String(value??'').replace(/[&<>'"]/g,char=>({
@@ -88,7 +90,7 @@
 
   function closeSocket(){
     if(socket){try{socket.close()}catch{}}
-    socket=null;socketToken='';stateSubscriptionActive=false;
+    socket=null;socketToken='';stateSubscriptionActive=false;lastSnapshotAt=0;
     pending.forEach(({reject})=>reject(new Error('Home Assistant-verbinding gesloten.')));
     pending.clear();
   }
@@ -125,16 +127,22 @@
         }
         if(message.type==='event'&&message.event?.event_type==='state_changed'){
           const next=message.event.data?.new_state;
-          if(next?.entity_id){
-            stateMap.set(next.entity_id,cleanState(next));
-            window.dispatchEvent(new CustomEvent('mijnserenity-ha-state-updated',{detail:{entity_id:next.entity_id}}));
+          const id=message.event.data?.entity_id||next?.entity_id;
+          if(id&&ALLOWED_DOMAINS.has(id.split('.')[0])){
+            if(next)stateMap.set(id,cleanState(next));
+            else stateMap.delete(id);
+            window.dispatchEvent(new CustomEvent('mijnserenity-ha-state-updated',{detail:{entity_id:id}}));
           }
         }
       };
       ws.onerror=()=>{
         if(!settled){clearTimeout(timer);settled=true;reject(new Error('Kan geen beveiligde verbinding met Home Assistant maken.'))}
       };
-      ws.onclose=()=>{if(socket===ws){socket=null;socketToken=''}};
+      ws.onclose=()=>{
+        if(socket!==ws)return;
+        closeSocket();
+        window.dispatchEvent(new CustomEvent('mijnserenity-ha-connection-closed'));
+      };
     });
   }
 
@@ -158,6 +166,9 @@
       entity_id:entityId,
       domain:entityId.split('.')[0]||'',
       state:String(item?.state||''),
+      reportedAt:item?.last_reported||item?.last_updated||'',
+      supportedFeatures:Number(attributes.supported_features)||0,
+      hvacModes:Array.isArray(attributes.hvac_modes)?attributes.hvac_modes:[],
       name:String(attributes.friendly_name||entityId),
       attributes:{
         volume_level:Number.isFinite(Number(attributes.volume_level))?Number(attributes.volume_level):null,
@@ -174,19 +185,46 @@
     };
   }
 
-  async function getStates(){
+  function getStates(){
+    if(!stateRequest){
+      stateRequest=readStates().finally(()=>{stateRequest=null});
+    }
+    return stateRequest;
+  }
+
+  async function readStates(){
     const states=await wsCommand({type:'get_states'});
     discovered=(Array.isArray(states)?states:[])
       .map(cleanState)
       .filter(item=>ALLOWED_DOMAINS.has(item.domain))
       .sort((a,b)=>a.name.localeCompare(b.name,'nl'));
     stateMap=new Map(discovered.map(item=>[item.entity_id,item]));
-    window.dispatchEvent(new CustomEvent('mijnserenity-ha-state-updated',{detail:{full:true}}));
     if(!stateSubscriptionActive){
       await wsCommand({type:'subscribe_events',event_type:'state_changed'});
       stateSubscriptionActive=true;
     }
+    lastSnapshotAt=Date.now();
+    window.dispatchEvent(new CustomEvent('mijnserenity-ha-state-updated',{detail:{full:true}}));
     return discovered;
+  }
+
+  function stateSnapshotOnline(){
+    return Boolean(authData()&&socket?.readyState===WebSocket.OPEN&&Date.now()-lastSnapshotAt<360000);
+  }
+
+  async function setPower(entityId,expectedState,turnOn){
+    const item=stateMap.get(entityId);
+    const allowed=['climate','light','switch','media_player','remote'];
+    if(!stateSnapshotOnline()||!allowed.includes(item?.domain)||item.state!==expectedState){
+      throw new Error('De apparaatstatus is gewijzigd of niet bereikbaar.');
+    }
+    if(item.domain==='climate'){
+      const mode=turnOn?'heat':'off';
+      if(!item.hvacModes.includes(mode))throw new Error('Deze verwarmingsstand is niet beschikbaar.');
+      await callService('climate','set_hvac_mode',entityId,{hvac_mode:mode});
+      return;
+    }
+    await callService(item.domain,turnOn?'turn_on':'turn_off',entityId);
   }
 
   async function getHistory(entityIds,startTime,endTime){
@@ -278,6 +316,7 @@
       }catch{}
     }
     clearAuth();discovered=[];stateMap.clear();renderDiscovered();renderConnection();
+    window.dispatchEvent(new CustomEvent('mijnserenity-ha-connection-closed'));
     status('Home Assistant is losgekoppeld.','warning');
   }
 
@@ -447,7 +486,7 @@
     }catch(error){
       console.warn('Home Assistant-selectie delen mislukt',error);
     }
-    renderEntertainmentPage?.();
+    window.renderEntertainmentPage?.();
     status(shared
       ?`Gereed: ${ms712ConfiguredDeviceCount(config)} apparaten/scènes gekoppeld en gedeeld.`
       :`Gereed: ${ms712ConfiguredDeviceCount(config)} apparaten/scènes gekoppeld op dit apparaat.`,
@@ -580,6 +619,8 @@
     }));
     window.ms730RefreshStateSnapshot=()=>getStates();
     window.ms730GetHistory=getHistory;
+    window.ms730StateSnapshotOnline=stateSnapshotOnline;
+    window.ms730SetPower=setPower;
     window.ms730ToggleAdvanced=toggleAdvanced;
     window.ms712SendCommand=sendCommand;
     window.ms712OpenHomeAssistant=()=>{
@@ -591,7 +632,7 @@
       window.ms712ToggleSettings=function(force){injectWizard();const result=originalToggleSettings(force);if(force!==false)document.getElementById('entertainmentSettingsPanel')?.classList.add('ms730-simple-mode');renderConnection();return result};
     }
     if(window.MIJSERENITY_HA_CALLBACK_OK){showAppToast?.('Home Assistant veilig gekoppeld ✅');setTimeout(()=>{captainNavigate?.('entertainment');ms712ToggleSettings?.(true)},300)}
-    renderEntertainmentPage?.();
+    window.renderEntertainmentPage?.();
   }
 
   window.addEventListener('mijnserenity-ha-connected',()=>{

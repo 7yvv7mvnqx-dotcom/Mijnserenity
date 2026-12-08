@@ -29,7 +29,8 @@ window.repairMijnSerenity=async function(){
   window.location.replace(url.toString());
 };
 </script>
-<link rel="manifest" href="manifest.json?v=715140">
+<link rel="stylesheet" href="basisdashboard.css?v=serenity-preview-1">
+ <link rel="manifest" href="manifest.json?v=715140">
 <link rel="preconnect" href="https://unpkg.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -232,6 +233,7 @@ document.addEventListener('DOMContentLoaded',window.msSyncBuildVersion,{once:tru
   </div>
 
   <section id="dashboard">
+
 
 <section id="ms71510Dashboard" class="ms71510-dashboard" aria-label="Serenity startdashboard">
   <button type="button" class="ms71514-hero" onclick="captainNavigate('live')" aria-label="Open Live varen">
@@ -4929,7 +4931,7 @@ document.addEventListener('DOMContentLoaded',window.msSyncBuildVersion,{once:tru
   </div>
 </div>
 
-<script src="auth-bootstrap.js?v=832090"></script>
+<script src="auth-bootstrap.js?v=serenity-preview-1"></script>
 <script src="futuristic-analog-7140.js?v=715140"></script>
 <script src="dashboard-analog-7141.js?v=715140"></script>
 <script src="dashboard-premium-7143.js?v=71430"></script>
@@ -5053,7 +5055,7 @@ document.addEventListener('DOMContentLoaded',window.msSyncBuildVersion,{once:tru
 })();
 </script>
 
-  <script src="start-dashboard-71510.js?v=832090"></script>
+  <script src="start-dashboard-71510.js?v=serenity-preview-1"></script>
   <script src="quick-feature-reveal-83014.js?v=832040"></script>
   <script src="poi-regio-filter-71511.js?v=715140"></script>
   <script src="wind-direction-71512.js?v=715140"></script>
@@ -5090,5 +5092,69 @@ document.addEventListener('DOMContentLoaded',window.msSyncBuildVersion,{once:tru
 <script src="bootbeheer-nav-restore.js?v=1"></script>
 <script src="bootbeheer-voorraad-herstel.js?v=1"></script>
 <script src="bootbeheer-voorraad-bewerken.js?v=1"></script>
+    <dialog id="serenityBasis" aria-labelledby="basisTitle">
+      <header class="basis-hero">
+        <div><p>Vri-Jon Contessa 37E</p><h1 id="basisTitle">Serenity</h1></div>
+        <button type="button" id="basisClose">Terug naar start</button>
+      </header>
+      <nav class="basis-nav" aria-label="Serenity-dashboard">
+        <button type="button" data-basis-page="overview" aria-pressed="true">Overzicht</button>
+        <button type="button" data-basis-page="cruise" aria-pressed="false">Varen</button>
+        <button type="button" data-basis-page="harbour" aria-pressed="false">In de haven</button>
+        <button type="button" data-basis-page="energy" aria-pressed="false">Energie</button>
+        <button type="button" data-basis-page="climate" aria-pressed="false">Tanks en klimaat</button>
+      </nav>
+      <div class="basis-grid">
+        <section class="basis-panel" data-basis-panel="overview energy">
+          <h2>Accu’s</h2><div id="basisBatteries"></div>
+        </section>
+        <section class="basis-panel" data-basis-panel="overview harbour energy">
+          <h2>Energie aan boord</h2><div id="basisEnergy"></div>
+        </section>
+        <section class="basis-panel" data-basis-panel="overview climate">
+          <h2>Tanks</h2><div id="basisTanks"></div>
+        </section>
+        <section class="basis-panel" data-basis-panel="overview">
+          <h2>Alarmen</h2><p id="basisAlarms"></p>
+        </section>
+        <section class="basis-panel" data-basis-panel="overview climate">
+          <h2>Klimaat</h2><div id="basisClimate"></div>
+        </section>
+        <section class="basis-panel" data-basis-panel="cruise">
+          <h2>Waterkaarten en camera</h2>
+          <div class="basis-actions">
+            <button type="button" data-basis-go="waterkaarten">Waterkaarten openen</button>
+            <button type="button" id="basisCamera">Camerabeeld ophalen</button>
+            <button type="button" data-basis-go="live">Live varen openen</button>
+          </div>
+          <img id="basisCameraImage" alt="Camerabeeld van Serenity" hidden>
+          <p id="basisCameraNote" class="basis-detail" role="status"></p>
+        </section>
+        <section class="basis-panel" data-basis-panel="cruise">
+          <h2>Motor en navigatie</h2><div id="basisNavigation"></div>
+        </section>
+        <section class="basis-panel" data-basis-panel="cruise">
+          <h2>Manoeuvreren</h2><div id="basisThrusters"></div>
+        </section>
+        <section class="basis-panel" data-basis-panel="harbour climate">
+          <h2>Bediening</h2><div id="basisControls"></div>
+          <p class="basis-feedback" id="basisControlMessage" role="status"></p>
+          <button type="button" data-basis-go="entertainment">Home Assistant openen</button>
+        </section>
+        <section class="basis-panel basis-wide" data-basis-panel="energy">
+          <h2>Energieverloop</h2>
+          <div id="basisCharts"></div>
+        </section>
+        <section class="basis-panel" data-basis-panel="cruise harbour climate energy">
+          <details>
+            <summary>Sensoren koppelen</summary>
+            <p class="basis-detail">Kies de bijbehorende boordentiteiten uit Home Assistant.</p>
+            <div id="basisMappings"></div>
+            <p id="basisMappingNote" class="basis-detail" role="status"></p>
+          </details>
+        </section>
+      </div>
+    </dialog>
+<script src="basisdashboard.js?v=serenity-preview-1"></script>
 </body>
 </html>

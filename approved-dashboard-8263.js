@@ -1235,7 +1235,7 @@ function apply(){
 
   <main class="ms8263-main">
     <section class="msr-panel msr-quick">
-      <div class="msr-quick-head"><strong>SNEL NAAR</strong><div class="msr-entry-header" role="group" aria-label="Snelle invoer"><button type="button" class="msr-entry-button" data-msr-quick="technical" aria-label="Technisch logitem toevoegen">＋ Technisch log</button><button type="button" class="msr-entry-button costs" data-msr-quick="costs" aria-label="Kosten toevoegen">＋ Kosten</button></div><button type="button" class="ms-knrm-trigger" data-ms-knrm-help aria-haspopup="dialog" aria-controls="msKnrmHelp">☎ Bel voor hulp</button><button class="msr-edit" data-ms8263-go="settings">Bewerk ✎</button></div>
+      <div class="msr-quick-head"><strong>SNEL NAAR</strong><button type="button" class="msr-entry-button" data-serenity-launch aria-haspopup="dialog">Nieuw Serenity-dashboard</button><div class="msr-entry-header" role="group" aria-label="Snelle invoer"><button type="button" class="msr-entry-button" data-msr-quick="technical" aria-label="Technisch logitem toevoegen">＋ Technisch log</button><button type="button" class="msr-entry-button costs" data-msr-quick="costs" aria-label="Kosten toevoegen">＋ Kosten</button></div><button type="button" class="ms-knrm-trigger" data-ms-knrm-help aria-haspopup="dialog" aria-controls="msKnrmHelp">☎ Bel voor hulp</button><button class="msr-edit" data-ms8263-go="settings">Bewerk ✎</button></div>
       <section class="ms8263-features">
         ${feature('energy','battery','Energie',"Accu's & laden",'green')}
         ${feature('tanks','cloud','Tanks','Water, diesel, vuilwater','cyan')}
